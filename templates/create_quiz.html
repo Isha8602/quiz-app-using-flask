@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Quiz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        function updateQuestions() {
+            const numQuestions = parseInt(document.getElementById('num_questions').value);
+            const container = document.getElementById('questions_container');
+            container.innerHTML = '';
+            
+            for (let i = 1; i <= numQuestions; i++) {
+                const questionHtml = `
+                    <div class="question-creation-block">
+                        <h4>Question ${i}</h4>
+                        <input type="text" name="question_${i}" placeholder="Enter question ${i}" required>
+                        
+                        <div class="options-creation">
+                            <div class="option-input">
+                                <input type="radio" name="correct_${i}" value="0" required>
+                                <input type="text" name="option_${i}_1" placeholder="Option 1" required>
+                            </div>
+                            <div class="option-input">
+                                <input type="radio" name="correct_${i}" value="1">
+                                <input type="text" name="option_${i}_2" placeholder="Option 2" required>
+                            </div>
+                            <div class="option-input">
+                                <input type="radio" name="correct_${i}" value="2">
+                                <input type="text" name="option_${i}_3" placeholder="Option 3" required>
+                            </div>
+                            <div class="option-input">
+                                <input type="radio" name="correct_${i}" value="3">
+                                <input type="text" name="option_${i}_4" placeholder="Option 4" required>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += questionHtml;
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="/" class="nav-link active"> Quiz</a>
+            <a href="/all-results" class="nav-link">Results</a>
+        </nav>
+        
+        <div class="create-quiz-container">
+            <h1>Create Your Own Quiz</h1>
+            
+            <form method="POST" action="/quiz/create" class="create-form">
+                <div class="form-group">
+                    <label for="quiz_title">Quiz Title</label>
+                    <input type="text" id="quiz_title" name="quiz_title" placeholder="Enter quiz title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description (Optional)</label>
+                    <textarea id="description" name="description" placeholder="Describe your quiz..." rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="time_limit">Time Limit (minutes, 0 = no limit)</label>
+                    <input type="number" id="time_limit" name="time_limit" value="0" min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="num_questions">Number of Questions</label>
+                    <select id="num_questions" name="num_questions" onchange="updateQuestions()" required>
+                        <option value="1">1 Question</option>
+                        <option value="2">2 Questions</option>
+                        <option value="3" selected>3 Questions</option>
+                        <option value="4">4 Questions</option>
+                        <option value="5">5 Questions</option>
+                        <option value="6">6 Questions</option>
+                        <option value="7">7 Questions</option>
+                        <option value="8">8 Questions</option>
+                        <option value="9">9 Questions</option>
+                        <option value="10">10 Questions</option>
+                    </select>
+                </div>
+                
+                <div id="questions_container"></div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-large">Create Quiz</button>
+                    <a href="/quiz" class="btn btn-secondary btn-large">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize with default 3 questions
+        updateQuestions();
+    </script>
+</body>
+</html>

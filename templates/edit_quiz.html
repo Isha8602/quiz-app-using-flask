@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Quiz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        function updateQuestions() {
+            const container = document.getElementById('questions_container');
+            const numQuestions = {{ quiz.questions|length }};
+            container.innerHTML = '';
+            
+            const questions = {{ quiz.questions|tojson }};
+            
+            for (let i = 0; i < numQuestions; i++) {
+                const question = questions[i];
+                const questionNum = i + 1;
+                const questionHtml = `
+                    <div class="question-creation-block">
+                        <h4>Question ${questionNum}</h4>
+                        <input type="text" name="question_${questionNum}" placeholder="Enter question ${questionNum}" value="${question.question}" required>
+                        
+                        <div class="options-creation">
+                            <div class="option-input">
+                                <input type="radio" name="correct_${questionNum}" value="0" ${question.correct === 0 ? 'checked' : ''} required>
+                                <input type="text" name="option_${questionNum}_1" placeholder="Option 1" value="${question.options[0] || ''}" required>
+                            </div>
+                            <div class="option-input">
+                                <input type="radio" name="correct_${questionNum}" value="1" ${question.correct === 1 ? 'checked' : ''}>
+                                <input type="text" name="option_${questionNum}_2" placeholder="Option 2" value="${question.options[1] || ''}" required>
+                            </div>
+                            <div class="option-input">
+                                <input type="radio" name="correct_${questionNum}" value="2" ${question.correct === 2 ? 'checked' : ''}>
+                                <input type="text" name="option_${questionNum}_3" placeholder="Option 3" value="${question.options[2] || ''}" required>
+                            </div>
+                            <div class="option-input">
+                                <input type="radio" name="correct_${questionNum}" value="3" ${question.correct === 3 ? 'checked' : ''}>
+                                <input type="text" name="option_${questionNum}_4" placeholder="Option 4" value="${question.options[3] || ''}" required>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += questionHtml;
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="/" class="nav-link active">🧠 Quiz</a>
+        </nav>
+        
+        <div class="create-quiz-container">
+            <h1>Edit Quiz: {{ quiz.title }}</h1>
+            
+            <form method="POST" action="/quiz/edit/{{ quiz.id }}" class="create-form">
+                <div class="form-group">
+                    <label for="quiz_title">Quiz Title</label>
+                    <input type="text" id="quiz_title" name="quiz_title" placeholder="Enter quiz title" value="{{ quiz.title }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description (Optional)</label>
+                    <textarea id="description" name="description" placeholder="Describe your quiz..." rows="3">{{ quiz.description }}</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="time_limit">Time Limit (minutes, 0 = no limit)</label>
+                    <input type="number" id="time_limit" name="time_limit" value="{{ quiz.time_limit }}" min="0">
+                </div>
+                
+                <div id="questions_container"></div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-large">Save Changes</button>
+                    <a href="/" class="btn btn-secondary btn-large">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize with current questions
+        updateQuestions();
+    </script>
+</body>
+</html>

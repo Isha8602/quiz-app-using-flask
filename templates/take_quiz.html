@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ quiz_title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="/" class="nav-link"> Quiz</a>
+            <a href="/all-results" class="nav-link"> Results</a>
+        </nav>
+        
+        <div class="quiz-container">
+            <h1>{{ quiz_title }}</h1>
+            
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span class="progress-text">Progress</span>
+                    <span class="progress-counter">Question <strong id="current-question">1</strong> of <strong>{{ questions|length }}</strong></span>
+                </div>
+                <div class="progress-bar-wrapper">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <div class="progress-percentage" id="progress-percentage">0%</div>
+            </div>
+
+            <form method="POST" action="/quiz/submit" class="quiz-form">
+                <input type="hidden" name="quiz_id" value="{{ quiz_id }}">
+                
+                {% for question in questions %}
+                    <div class="question-block">
+                        <h3>{{ loop.index }}. {{ question.question }}</h3>
+                        <div class="options">
+                            {% for option in question.options %}
+                                <label class="option-label">
+                                    <input type="radio" name="question_{{ question.id }}" value="{{ loop.index0 }}" required>
+                                    <span class="option-text">{{ option }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+                
+                <button type="submit" class="submit-btn">Submit Quiz</button>
+            </form>
+
+            <a href="/" class="btn btn-secondary">Back to Quiz Center</a>
+        </div>
+    </div>
+
+    <script>
+        const totalQuestions = {{ questions|length }};
+        const questionBlocks = document.querySelectorAll('.question-block');
+        const progressBar = document.getElementById('progress-bar');
+        const progressPercentage = document.getElementById('progress-percentage');
+        const currentQuestionText = document.getElementById('current-question');
+
+        function updateProgress() {
+            // Find the first question block that's in view
+            let currentQuestion = 1;
+            let maxVisibleQuestion = 1;
+
+            for (let i = 0; i < questionBlocks.length; i++) {
+                const rect = questionBlocks[i].getBoundingClientRect();
+                if (rect.top < window.innerHeight / 2) {
+                    maxVisibleQuestion = i + 1;
+                }
+            }
+
+            currentQuestion = Math.max(1, maxVisibleQuestion);
+            const percentage = (currentQuestion / totalQuestions) * 100;
+
+            progressBar.style.width = percentage + '%';
+            progressPercentage.textContent = Math.round(percentage) + '%';
+            currentQuestionText.textContent = currentQuestion;
+        }
+
+        // Update progress on scroll
+        window.addEventListener('scroll', updateProgress);
+        
+        // Initial update
+        updateProgress();
+
+        // Also update when form changes (any radio button is clicked)
+        document.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', updateProgress);
+        });
+    </script>
+</body>
+</html>

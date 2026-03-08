@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Results - {{ quiz_title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="/" class="nav-link"> Quiz</a>
+            <a href="/all-results" class="nav-link active">📊 Results</a>
+        </nav>
+        
+        <div class="results-page-container">
+            <div class="results-header">
+                <h1>Quiz Completed! 🎉</h1>
+                <p class="quiz-name">{{ quiz_title }}</p>
+            </div>
+            
+            <div class="result-card-large">
+                <div class="score-display-large">
+                    <div class="score-circle-large {% if percentage >= 90 %}excellent{% elif percentage >= 70 %}good{% elif percentage >= 50 %}fair{% else %}poor{% endif %}">
+                        <span class="percentage-large">{{ percentage }}%</span>
+                    </div>
+                    <div class="score-info">
+                        <h2>{{ score }}/{{ total }} Correct</h2>
+                        <p class="score-text">
+                            {% if percentage >= 90 %}
+                                Outstanding! 
+                            {% elif percentage >= 70 %}
+                                Great work! 
+                            {% elif percentage >= 50 %}
+                                Good effort! 
+                            {% else %}
+                                Keep practicing! 
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="result-summary">
+                    <div class="summary-stat">
+                        <span class="stat-label">Correct Answers</span>
+                        <span class="stat-value correct">{{ score }}</span>
+                    </div>
+                    <div class="summary-stat">
+                        <span class="stat-label">Wrong Answers</span>
+                        <span class="stat-value wrong">{{ total - score }}</span>
+                    </div>
+                    <div class="summary-stat">
+                        <span class="stat-label">Success Rate</span>
+                        <span class="stat-value">{{ percentage }}%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="feedback-section">
+                {% if percentage >= 90 %}
+                    <div class="feedback excellent-feedback">
+                        <h3>🌟 Excellent Performance!</h3>
+                        <p>You demonstrated outstanding knowledge! Keep up the great work and challenge yourself with more quizzes.</p>
+                    </div>
+                {% elif percentage >= 70 %}
+                    <div class="feedback good-feedback">
+                        <h3>👏 Great Job!</h3>
+                        <p>You showed solid understanding! Review the questions you missed and try again to perfect your score.</p>
+                    </div>
+                {% elif percentage >= 50 %}
+                    <div class="feedback fair-feedback">
+                        <h3>📚 Good Start!</h3>
+                        <p>You're making progress! Review the material and retake the quiz to improve your score.</p>
+                    </div>
+                {% else %}
+                    <div class="feedback poor-feedback">
+                        <h3>💪 Keep Improving!</h3>
+                        <p>Don't give up! Review the questions, study the material, and try again. Each attempt helps you learn!</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="action-buttons">
+                <a href="/quiz/take/{{ quiz_id }}" class="btn btn-primary">Retake Quiz</a>
+                <a href="/quiz/results/{{ quiz_id }}" class="btn btn-secondary">View History</a>
+                <a href="/" class="btn btn-outline">Back to Quiz Center</a>
+            </div>
+
+            {% if scores %}
+                <div class="history-section">
+                    <h3>📊 Your Performance History</h3>
+                    <div class="history-chart">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Score</th>
+                                    <th>Percentage</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for s in scores[-5:] %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ s.score }}/{{ s.total }}</td>
+                                        <td>{{ s.percentage }}%</td>
+                                        <td>
+                                            {% if s.percentage >= 90 %}
+                                                <span class="status-badge excellent">Excellent</span>
+                                            {% elif s.percentage >= 70 %}
+                                                <span class="status-badge good">Great</span>
+                                            {% elif s.percentage >= 50 %}
+                                                <span class="status-badge fair">Good</span>
+                                            {% else %}
+                                                <span class="status-badge poor">Fair</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="/quiz/take/{{ quiz_type }}/{{ quiz_id }}" class="btn btn-primary">Try Again</a>
+                <a href="/quiz/results/{{ quiz_type }}/{{ quiz_id }}" class="btn btn-secondary">View Results</a>
+                <a href="/" class="btn btn-secondary">Back to Quiz Center</a>
+            </div>
+
+            {% if scores %}
+                <div class="all-scores">
+                    <h3>Your Quiz History</h3>
+                    <table class="scores-table">
+                        <thead>
+                            <tr>
+                                <th>Attempt</th>
+                                <th>Score</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in scores %}
+                                <tr>
+                                    <td>#{{ loop.index }}</td>
+                                    <td>{{ s.score }}/{{ s.total }}</td>
+                                    <td>{{ s.percentage }}%</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Results History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="/" class="nav-link"> Quiz</a>
+            <a href="/all-results" class="nav-link active">Results</a>
+        </nav>
+        
+        <div class="results-container">
+            <h1>{{ quiz_title }} - Results History</h1>
+            
+            {% if scores %}
+                <div class="results-summary">
+                    <div class="summary-item">
+                        <h3>Total Quizzes</h3>
+                        <p class="summary-number">{{ scores|length }}</p>
+                    </div>
+                    <div class="summary-item">
+                        <h3>Best Score</h3>
+                        <p class="summary-number">{{ (scores | map(attribute='percentage') | list | max) }}%</p>
+                    </div>
+                    <div class="summary-item">
+                        <h3>Average Score</h3>
+                        <p class="summary-number">{{ "%.2f"|format((scores | map(attribute='percentage') | list | sum) / (scores|length)) }}%</p>
+                    </div>
+                </div>
+
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Attempt #</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Performance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for score in scores %}
+                            <tr>
+                                <td>#{{ loop.index }}</td>
+                                <td>{{ score.score }}/{{ score.total }}</td>
+                                <td>{{ score.percentage }}%</td>
+                                <td>
+                                    {% if score.percentage >= 90 %}
+                                        <span class="badge excellent">Excellent</span>
+                                    {% elif score.percentage >= 70 %}
+                                        <span class="badge good">Good</span>
+                                    {% elif score.percentage >= 50 %}
+                                        <span class="badge fair">Fair</span>
+                                    {% else %}
+                                        <span class="badge poor">Poor</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-state">
+                    <p>No quiz attempts yet. <a href="/">Take a quiz now!</a></p>
+                </div>
+            {% endif %}
+
+            <a href="/" class="btn btn-primary">Back to Quiz Center</a>
+        </div>
+    </div>
+</body>
+</html>

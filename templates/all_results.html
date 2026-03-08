@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="/" class="nav-link"> Quiz</a>
+            <a href="/all-results" class="nav-link active"> Results</a>
+        </nav>
+        
+        <div class="quiz-container">
+            <h1>All Results</h1>
+            
+            {% if all_results %}
+                <div class="results-summary">
+                    <div class="summary-stat">
+                        <div class="stat-label">Total Attempts</div>
+                        <div class="stat-value">{{ all_results|length }}</div>
+                    </div>
+                    <div class="summary-stat">
+                        <div class="stat-label">Average Score</div>
+                        <div class="stat-value">
+                            {% set avg_score = (all_results|map(attribute='percentage')|sum / all_results|length) if all_results else 0 %}
+                            {{ "%.1f"|format(avg_score) }}%
+                        </div>
+                    </div>
+                    <div class="summary-stat">
+                        <div class="stat-label">Best Score</div>
+                        <div class="stat-value">
+                            {% set best_score = all_results|map(attribute='percentage')|max if all_results else 0 %}
+                            {{ "%.0f"|format(best_score) }}%
+                        </div>
+                    </div>
+                </div>
+
+                <div class="results-table-container">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Quiz</th>
+                                <th>Score</th>
+                                <th>Percentage</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for result in all_results %}
+                                <tr>
+                                    <td class="quiz-name-cell">{{ result.quiz_title }}</td>
+                                    <td class="score-cell">{{ result.score }}/{{ result.total }}</td>
+                                    <td class="percentage-cell">
+                                        <div class="percentage-display">
+                                            <div class="percentage-bar">
+                                                <div class="percentage-fill" style="width: {{ result.percentage }}%; background: 
+                                                    {% if result.percentage >= 80 %}#28a745
+                                                    {% elif result.percentage >= 60 %}#667eea
+                                                    {% elif result.percentage >= 40 %}#ffc107
+                                                    {% else %}#dc3545{% endif %};"></div>
+                                            </div>
+                                            <span class="percentage-text">{{ "%.0f"|format(result.percentage) }}%</span>
+                                        </div>
+                                    </td>
+                                    <td class="status-cell">
+                                        {% if result.percentage >= 80 %}
+                                            <span class="status-badge excellent">Excellent</span>
+                                        {% elif result.percentage >= 60 %}
+                                            <span class="status-badge good">Good</span>
+                                        {% elif result.percentage >= 40 %}
+                                            <span class="status-badge fair">Fair</span>
+                                        {% else %}
+                                            <span class="status-badge poor">Poor</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="date-cell">{{ result.timestamp }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>📊 No results yet. <a href="/">Start taking quizzes!</a></p>
+                </div>
+            {% endif %}
+
+            <div class="action-buttons">
+                <a href="/" class="btn btn-secondary">Back to Quiz Center</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
